@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CRICKET FOBIA — 16:9 Live Broadcast Overlay</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: #060b16;
+      color: #ffffff;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    /* 16:9 Responsive Broadcast Frame */
+    .stage-16-9 {
+      width: 100vw;
+      height: 56.25vw;
+      max-height: 100vh;
+      max-width: 177.78vh;
+      position: relative;
+      background: radial-gradient(circle at top, #132238 0%, #060b16 75%);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 2.2% 3%;
+      border: 1px solid rgba(56, 189, 248, 0.2);
+    }
+    /* Top Header Bar */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .brand-tag {
+      background: linear-gradient(90deg, #0284c7, #2563eb);
+      padding: 0.55em 1.2em;
+      border-radius: 6px;
+      font-weight: 800;
+      font-size: clamp(0.85rem, 1.3vw, 1.25rem);
+      letter-spacing: 1.5px;
+      box-shadow: 0 4px 15px rgba(2, 132, 199, 0.4);
+    }
+    .live-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(239, 68, 68, 0.18);
+      border: 1px solid #ef4444;
+      color: #fca5a5;
+      padding: 0.45em 1em;
+      border-radius: 50px;
+      font-weight: 700;
+      font-size: clamp(0.75rem, 1.1vw, 1rem);
+    }
+    .dot {
+      width: 10px;
+      height: 10px;
+      background: #ef4444;
+      border-radius: 50%;
+      animation: pulse 1.2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(0.85); }
+    }
+
+    /* Center Event Flash Banner */
+    .event-flash {
+      align-self: center;
+      background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.22), transparent);
+      border-top: 1px solid rgba(56, 189, 248, 0.45);
+      border-bottom: 1px solid rgba(56, 189, 248, 0.45);
+      padding: 0.6em 3em;
+      font-size: clamp(1.1rem, 2.2vw, 2.2rem);
+      font-weight: 800;
+      letter-spacing: 2px;
+      color: #38bdf8;
+      text-transform: uppercase;
+      min-height: 2.6em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Bottom Broadcast Scorebug */
+    .scorebug {
+      background: linear-gradient(180deg, #0f172a 0%, #090d16 100%);
+      border: 1px solid #334155;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.75);
+    }
+    .scorebug-main {
+      display: grid;
+      grid-template-columns: 1.35fr 1.45fr 1.2fr;
+      align-items: stretch;
+    }
+    .team-score-box {
+      background: linear-gradient(135deg, #1d4ed8, #0f172a);
+      padding: 1.1em 1.5em;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      border-right: 1px solid #334155;
+    }
+    .teams-vs {
+      font-size: clamp(0.85rem, 1.15vw, 1.1rem);
+      color: #93c5fd;
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+    .score-line {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      margin-top: 4px;
+    }
+    .runs-wickets {
+      font-size: clamp(1.8rem, 3.2vw, 3.3rem);
+      font-weight: 900;
+      line-height: 1;
+      color: #ffffff;
+    }
+    .overs-text {
+      font-size: clamp(1rem, 1.5vw, 1.45rem);
+      color: #cbd5e1;
+      font-weight: 600;
+    }
+    .rates-line {
+      margin-top: 6px;
+      font-size: clamp(0.78rem, 1.05vw, 1rem);
+      color: #fbbf24;
+      font-weight: 600;
+    }
+
+    /* Batsmen Box */
+    .batters-box {
+      padding: 1em 1.4em;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 10px;
+      border-right: 1px solid #334155;
+    }
+    .batter-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: clamp(0.9rem, 1.35vw, 1.3rem);
+    }
+    .batter-name {
+      font-weight: 700;
+      color: #f8fafc;
+    }
+    .batter-name.striker {
+      color: #38bdf8;
+    }
+    .batter-stats {
+      font-weight: 700;
+      color: #e2e8f0;
+    }
+    .batter-stats span {
+      font-size: 0.82em;
+      color: #94a3b8;
+      font-weight: 500;
+    }
+
+    /* Bowler & This Over Box */
+    .bowler-box {
+      padding: 1em 1.4em;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 10px;
+    }
+    .bowler-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: clamp(0.9rem, 1.3vw, 1.25rem);
+      font-weight: 700;
+    }
+    .this-over-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .ball-chip {
+      min-width: 28px;
+      height: 28px;
+      padding: 0 7px;
+      border-radius: 50px;
+      background: #1e293b;
+      border: 1px solid #475569;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(0.72rem, 0.95vw, 0.9rem);
+      font-weight: 800;
+    }
+    .ball-chip.four { background: #10b981; color: #052e16; border-color: #10b981; }
+    .ball-chip.six { background: #8b5cf6; color: #fff; border-color: #8b5cf6; }
+    .ball-chip.wicket { background: #ef4444; color: #fff; border-color: #ef4444; }
+    .ball-chip.extra { background: #f59e0b; color: #1f1300; border-color: #f59e0b; }
+
+    /* Bottom Ticker Bar */
+    .ticker-bar {
+      background: #020617;
+      border-top: 1px solid #1e293b;
+      padding: 0.55em 1.5em;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: clamp(0.78rem, 1.05vw, 1rem);
+      color: #cbd5e1;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="stage-16-9">
+    <div class="top-bar">
+      <div class="brand-tag" id="matchTitle">CRICKET FOBIA LIVE</div>
+      <div class="live-pill"><span class="dot"></span> LIVE SCOREBOARD</div>
+    </div>
+
+    <div class="event-flash" id="lastEventBanner">MATCH READY</div>
+
+    <div class="scorebug">
+      <div class="scorebug-main">
+        <!-- Team Score -->
+        <div class="team-score-box">
+          <div class="teams-vs" id="teamsHeader">IND vs AUS</div>
+          <div class="score-line">
+            <div class="runs-wickets" id="scoreMain">0/0</div>
+            <div class="overs-text" id="oversMain">(0.0 / 20 ov)</div>
+          </div>
+          <div class="rates-line" id="ratesLine">CRR: 0.00</div>
+        </div>
+
+        <!-- Batsmen -->
+        <div class="batters-box">
+          <div class="batter-row">
+            <div class="batter-name striker" id="strikerName">▶ Batsman 1*</div>
+            <div class="batter-stats" id="strikerStats">0 <span>(0)</span></div>
+          </div>
+          <div class="batter-row">
+            <div class="batter-name" id="nonStrikerName">Batsman 2</div>
+            <div class="batter-stats" id="nonStrikerStats">0 <span>(0)</span></div>
+          </div>
+        </div>
+
+        <!-- Bowler -->
+        <div class="bowler-box">
+          <div class="bowler-row">
+            <span style="color:#94a3b8;">BOWLER: <strong style="color:#fff;" id="bowlerName">Bowler 1</strong></span>
+            <span style="color:#38bdf8;" id="bowlerFigures">0-0 (0.0)</span>
+          </div>
+          <div class="this-over-row" id="overBalls"></div>
+        </div>
+      </div>
+
+      <div class="ticker-bar">
+        <span id="tickerText">1st Innings in progress</span>
+        <span id="syncModeTag" style="color:#38bdf8;">Sync: Local Storage</span>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    function formatOvers(balls) {
+      return `${Math.floor(balls / 6)}.${balls % 6}`;
+    }
+
+    function renderScoreboard(data) {
+      if (!data) return;
+      document.getElementById("matchTitle").textContent = data.matchTitle || "CRICKET FOBIA LIVE";
+      document.getElementById("teamsHeader").textContent = `${data.battingTeam} vs ${data.bowlingTeam}`;
+      document.getElementById("scoreMain").textContent = `${data.runs}/${data.wickets}`;
+      document.getElementById("oversMain").textContent = `(${formatOvers(data.balls)} / ${data.totalOvers} ov)`;
+
+      const crr = data.balls > 0 ? ((data.runs / data.balls) * 6).toFixed(2) : "0.00";
+      if (data.innings === 2 && data.targetRuns > 0) {
+        const need = Math.max(0, data.targetRuns - data.runs);
+        const remBalls = Math.max(0, (data.totalOvers * 6) - data.balls);
+        const rrr = remBalls > 0 ? ((need / remBalls) * 6).toFixed(2) : "0.00";
+        document.getElementById("ratesLine").textContent = `Target: ${data.targetRuns} | Need ${need} off ${remBalls}b | CRR: ${crr} | RRR: ${rrr}`;
+      } else {
+        document.getElementById("ratesLine").textContent = `CRR: ${crr} | 1st Innings`;
+      }
+
+      document.getElementById("strikerName").textContent = `▶ ${data.striker?.name || "Batsman 1"}*`;
+      document.getElementById("strikerStats").innerHTML = `${data.striker?.runs ?? 0} <span>(${data.striker?.balls ?? 0})</span>`;
+
+      document.getElementById("nonStrikerName").textContent = data.nonStriker?.name || "Batsman 2";
+      document.getElementById("nonStrikerStats").innerHTML = `${data.nonStriker?.runs ?? 0} <span>(${data.nonStriker?.balls ?? 0})</span>`;
+
+      document.getElementById("bowlerName").textContent = data.bowler?.name || "Bowler 1";
+      document.getElementById("bowlerFigures").textContent = `${data.bowler?.wickets ?? 0}-${data.bowler?.runs ?? 0} (${formatOvers(data.bowler?.balls ?? 0)})`;
+
+      document.getElementById("lastEventBanner").textContent = data.lastEvent || "LIVE MATCH";
+      document.getElementById("tickerText").textContent = data.tickerText || "";
+
+      const overWrap = document.getElementById("overBalls");
+      overWrap.innerHTML = `<span style="font-size:0.8rem;color:#94a3b8;margin-right:4px;">THIS OVER:</span>`;
+      (data.thisOver || []).forEach(b => {
+        const chip = document.createElement("span");
+        chip.className = "ball-chip";
+        if (b === "4") chip.classList.add("four");
+        else if (b === "6") chip.classList.add("six");
+        else if (b.includes("W") && b !== "WD") chip.classList.add("wicket");
+        else if (b.includes("WD") || b.includes("NB") || b.includes("B")) chip.classList.add("extra");
+        chip.textContent = b;
+        overWrap.appendChild(chip);
+      });
+    }
+
+    // 1. Instant LocalStorage listener (works offline / same browser immediately)
+    const initialLocal = JSON.parse(localStorage.getItem("cricketFobiaState") || "null");
+    if (initialLocal) renderScoreboard(initialLocal);
+
+    window.addEventListener("storage", (e) => {
+      if (e.key === "cricketFobiaState" && e.newValue) {
+        renderScoreboard(JSON.parse(e.newValue));
+      }
+    });
+
+    // 2. Firebase Realtime Database listener (works across devices / OBS)
+    const savedCfg = JSON.parse(localStorage.getItem("cricketFobiaFbConfig") || "null");
+    if (savedCfg && savedCfg.databaseURL && savedCfg.apiKey) {
+      try {
+        const app = initializeApp(savedCfg);
+        const db = getDatabase(app);
+        document.getElementById("syncModeTag").textContent = "Sync: Firebase Live";
+        onValue(ref(db, "cricketFobia/liveMatch"), (snapshot) => {
+          const val = snapshot.val();
+          if (val) renderScoreboard(val);
+        });
+      } catch (err) {
+        console.error("Firebase listener error:", err);
+      }
+    }
+  </script>
+</body>
+</html>
