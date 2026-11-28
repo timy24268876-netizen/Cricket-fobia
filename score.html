@@ -1,0 +1,1326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cricket Fobia Live — 16:9 Broadcast Scoreboard (score.html)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      min-height: 100vh;
+      min-height: 100dvh;
+      background-color: #05070c;
+      color: #ffffff;
+      font-family: 'Inter', sans-serif;
+      overflow: hidden;
+    }
+
+    .font-display {
+      font-family: 'Chakra Petch', sans-serif;
+    }
+
+    .score-viewport {
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      background: #04060a;
+      overflow: hidden;
+      position: relative;
+    }
+
+    @media (orientation: landscape) {
+      .score-viewport {
+        justify-content: center;
+      }
+    }
+
+    .broadcast-16-9 {
+      aspect-ratio: 16 / 9;
+      width: min(100vw, calc(100vh * 16 / 9));
+      width: min(100vw, calc(100dvh * 16 / 9));
+      max-width: 100vw;
+      max-height: 100%;
+      container-type: inline-size;
+      background: #070b14;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      border-bottom: 1px solid rgba(56, 189, 248, 0.25);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8);
+    }
+
+    @media (orientation: landscape), (min-aspect-ratio: 16/10) {
+      .score-viewport {
+        width: 100vw;
+        min-width: 100vw;
+        max-width: 100vw;
+        height: 100vh;
+        height: 100dvh;
+        min-height: 100vh;
+        min-height: 100dvh;
+        justify-content: stretch;
+        align-items: stretch;
+      }
+
+      .broadcast-16-9 {
+        width: 100%;
+        min-width: 100%;
+        max-width: 100%;
+        height: 100%;
+        min-height: 100%;
+        max-height: 100%;
+        flex: 1 1 auto;
+        aspect-ratio: auto;
+        border-bottom: none;
+        box-shadow: none;
+      }
+    }
+
+    @media (orientation: landscape) and (max-height: 540px) {
+      .tv-top-row {
+        height: 28%;
+      }
+
+      .tv-team-name {
+        font-size: clamp(10px, 1.45cqw, 16px);
+      }
+
+      .tv-big-score {
+        font-size: clamp(24px, 4.5cqw, 54px);
+      }
+
+      .tv-overs-line {
+        font-size: clamp(10px, 1.35cqw, 15px);
+      }
+
+      .tv-live-pill {
+        font-size: clamp(8px, 0.95cqw, 12px);
+      }
+
+      .tv-event-text {
+        font-size: clamp(16px, 3.1cqw, 38px);
+      }
+
+      .tv-sub-status {
+        font-size: clamp(9px, 1.05cqw, 13px);
+      }
+
+      .tv-trail-badge {
+        font-size: clamp(9px, 1.15cqw, 14px);
+      }
+
+      .tv-pship-strip {
+        height: 7.5%;
+        font-size: clamp(10px, 1.35cqw, 15px);
+      }
+
+      .tv-overs-timeline {
+        height: 10%;
+        padding: 0 1cqw;
+        gap: 0.8cqw;
+      }
+
+      .ball-dot {
+        width: clamp(18px, 2.5cqw, 30px);
+        height: clamp(18px, 2.5cqw, 30px);
+        font-size: clamp(9px, 1.2cqw, 14px);
+      }
+
+      .tv-main-stage {
+        height: 47%;
+        padding: 0.65cqw 1cqw;
+        gap: 0.8cqw;
+        grid-template-columns: 77% 23%;
+      }
+
+      .tv-break-title {
+        font-size: clamp(14px, 2.3cqw, 28px);
+      }
+
+      .tv-break-sub {
+        font-size: clamp(10px, 1.2cqw, 15px);
+      }
+
+      .tv-players-trio {
+        width: 100%;
+        height: 82%;
+        gap: 0.7cqw;
+      }
+
+      .tv-p-name {
+        font-size: clamp(10px, 1.5cqw, 18px);
+      }
+
+      .tv-p-score {
+        font-size: clamp(16px, 2.75cqw, 34px);
+      }
+
+      .tv-p-footer {
+        font-size: clamp(9px, 1.05cqw, 13px);
+      }
+
+      .host-cam-blank {
+        width: 100%;
+        height: 94%;
+      }
+
+      .tv-bottom-ticker {
+        height: 7.5%;
+        font-size: clamp(10px, 1.25cqw, 15px);
+      }
+    }
+
+    .tv-top-row {
+      height: 29%;
+      display: grid;
+      grid-template-columns: 33% 34% 33%;
+      background: #090e1a;
+      border-bottom: 0.18cqw solid #f5b942;
+    }
+
+    .tv-team-left {
+      background: linear-gradient(110deg, #0b2966 0%, #174ea6 65%, #1e3a8a 100%);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.8cqw 1.3cqw;
+      position: relative;
+      clip-path: polygon(0 0, 100% 0, 95% 100%, 0% 100%);
+    }
+
+    .team-flag-badge {
+      width: 4.2cqw;
+      height: 4.2cqw;
+      border-radius: 0.7cqw;
+      background: linear-gradient(180deg, #ff9933 33%, #ffffff 33% 66%, #138808 66%);
+      border: 0.18cqw solid rgba(255, 255, 255, 0.7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0.4cqw 1cqw rgba(0, 0, 0, 0.4);
+      flex-shrink: 0;
+    }
+
+    .team-flag-badge.away {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 55%, #dc2626 100%);
+      color: #ffffff;
+      font-weight: 900;
+      font-size: 1.35cqw;
+    }
+
+    .team-score-stack {
+      flex: 1;
+      text-align: center;
+      padding: 0 0.5cqw;
+      min-width: 0;
+    }
+
+    .tv-team-name {
+      font-size: 1.4cqw;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: #e0f2fe;
+      text-transform: uppercase;
+      line-height: 1.1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tv-big-score {
+      font-size: 4.4cqw;
+      font-weight: 700;
+      color: #facc15;
+      line-height: 0.98;
+      text-shadow: 0 0.25cqw 0.8cqw rgba(0, 0, 0, 0.6);
+    }
+
+    .tv-overs-line {
+      font-size: 1.3cqw;
+      font-weight: 700;
+      color: #ffffff;
+      margin-top: 0.15cqw;
+    }
+
+    .tv-overs-line span {
+      color: #fde047;
+    }
+
+    .tv-center-status {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.55cqw 0.7cqw;
+      background: radial-gradient(circle at center, #1a2540 0%, #070b14 100%);
+      text-align: center;
+    }
+
+    .tv-live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45cqw;
+      background: #991b1b;
+      border: 0.1cqw solid #f87171;
+      padding: 0.16cqw 0.8cqw;
+      border-radius: 99cqw;
+      font-size: 0.9cqw;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: #ffffff;
+      white-space: nowrap;
+    }
+
+    .pulse-dot {
+      width: 0.58cqw;
+      height: 0.58cqw;
+      border-radius: 50%;
+      background: #fde047;
+      animation: blink 1.2s infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.25; }
+    }
+
+    .tv-event-text {
+      font-size: 3.05cqw;
+      font-weight: 700;
+      color: #facc15;
+      letter-spacing: 0.04em;
+      line-height: 1.02;
+      text-shadow: 0 0.2cqw 1.2cqw rgba(250, 204, 21, 0.45), 0 0.25cqw 0.6cqw rgba(0, 0, 0, 0.9);
+      white-space: nowrap;
+      text-transform: uppercase;
+      transition: transform 0.15s ease;
+    }
+
+    .tv-event-text.pop {
+      transform: scale(1.08);
+    }
+
+    .tv-sub-status {
+      font-size: 0.98cqw;
+      font-weight: 700;
+      color: #cbd5e1;
+      background: rgba(15, 23, 42, 0.92);
+      padding: 0.16cqw 0.85cqw;
+      border-radius: 0.4cqw;
+      border: 0.08cqw solid rgba(148, 163, 184, 0.25);
+      white-space: nowrap;
+    }
+
+    .tv-team-right {
+      background: linear-gradient(250deg, #991b1b 0%, #b91c1c 65%, #7f1d1d 100%);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.8cqw 1.3cqw;
+      clip-path: polygon(5% 0, 100% 0, 100% 100%, 0% 100%);
+    }
+
+    .tv-trail-badge {
+      font-size: 1.1cqw;
+      font-weight: 800;
+      color: #ffffff;
+      background: rgba(0, 0, 0, 0.35);
+      padding: 0.15cqw 0.65cqw;
+      border-radius: 0.35cqw;
+      margin-top: 0.15cqw;
+      display: inline-block;
+      white-space: nowrap;
+    }
+
+    .tv-trail-badge span {
+      background: #facc15;
+      color: #000000;
+      padding: 0 0.35cqw;
+      border-radius: 0.25cqw;
+      margin: 0 0.2cqw;
+    }
+
+    .tv-pship-strip {
+      height: 7.2%;
+      background: linear-gradient(90deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+      border-bottom: 0.1cqw solid rgba(255, 255, 255, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 1.6cqw;
+      font-size: 1.25cqw;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .tv-overs-timeline {
+      height: 9.5%;
+      background: #0b1120;
+      border-bottom: 0.12cqw solid rgba(56, 189, 248, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 1.5cqw;
+      gap: 1.2cqw;
+    }
+
+    .ov-group {
+      display: flex;
+      align-items: center;
+      gap: 0.55cqw;
+    }
+
+    .ov-tag {
+      font-size: 1.05cqw;
+      font-weight: 800;
+      color: #94a3b8;
+      line-height: 1;
+      text-align: center;
+    }
+
+    .ov-tag b {
+      display: block;
+      font-size: 1.35cqw;
+      color: #ffffff;
+    }
+
+    .ball-dot {
+      width: 2.4cqw;
+      height: 2.4cqw;
+      border-radius: 50%;
+      background: #e2e8f0;
+      color: #0f172a;
+      font-size: 1.15cqw;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 -0.2cqw 0.4cqw rgba(0, 0, 0, 0.35);
+    }
+
+    .ball-dot.empty {
+      background: rgba(30, 41, 59, 0.75);
+      border: 0.12cqw solid rgba(148, 163, 184, 0.45);
+      color: transparent;
+    }
+
+    .ball-dot.wkt {
+      background: #dc2626;
+      color: #ffffff;
+    }
+
+    .ball-dot.four {
+      background: #16a34a;
+      color: #ffffff;
+    }
+
+    .ball-dot.six {
+      background: #f59e0b;
+      color: #000000;
+    }
+
+    .ov-runs-sum {
+      font-size: 1.35cqw;
+      font-weight: 800;
+      color: #facc15;
+      margin-left: 0.2cqw;
+    }
+
+    .tv-main-stage {
+      height: 47.5%;
+      position: relative;
+      background:
+        linear-gradient(180deg, rgba(6, 78, 59, 0.28) 0%, rgba(4, 120, 87, 0.42) 45%, rgba(7, 11, 20, 0.96) 100%),
+        repeating-linear-gradient(90deg, rgba(16, 185, 129, 0.06) 0cqw, rgba(16, 185, 129, 0.06) 3cqw, rgba(5, 150, 105, 0.12) 3cqw, rgba(5, 150, 105, 0.12) 6cqw);
+      display: grid;
+      grid-template-columns: 77% 23%;
+      padding: 1.2cqw 1.4cqw;
+      gap: 1.2cqw;
+      align-items: end;
+    }
+
+    .tv-stadium-watermark {
+      position: absolute;
+      top: 1cqw;
+      left: 38.5%;
+      transform: translateX(-50%);
+      font-size: 1.1cqw;
+      font-weight: 800;
+      letter-spacing: 0.35em;
+      color: rgba(255, 255, 255, 0.16);
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    .tv-break-overlay {
+      position: absolute;
+      top: 1.1cqw;
+      left: 1.4cqw;
+      width: calc(77% - 2.6cqw);
+      z-index: 25;
+      background: linear-gradient(95deg, rgba(15, 23, 42, 0.96) 0%, rgba(30, 41, 59, 0.97) 50%, rgba(15, 23, 42, 0.96) 100%);
+      border: 0.18cqw solid #facc15;
+      border-left: 0.65cqw solid #ef4444;
+      border-radius: 0.85cqw;
+      padding: 0.85cqw 1.4cqw;
+      box-shadow: 0 0.8cqw 2.4cqw rgba(0, 0, 0, 0.85), 0 0 1.4cqw rgba(250, 204, 21, 0.25);
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.2cqw;
+      animation: bannerSlideIn 0.25s ease-out;
+    }
+
+    .tv-break-overlay.visible {
+      display: flex;
+    }
+
+    @keyframes bannerSlideIn {
+      from { opacity: 0; transform: translateY(-0.6cqw); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .tv-break-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45cqw;
+      background: #dc2626;
+      color: #ffffff;
+      font-size: 0.95cqw;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      padding: 0.25cqw 0.75cqw;
+      border-radius: 0.4cqw;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .tv-break-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .tv-break-title {
+      font-size: 2.25cqw;
+      font-weight: 700;
+      color: #facc15;
+      letter-spacing: 0.04em;
+      line-height: 1.05;
+      text-transform: uppercase;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tv-break-sub {
+      font-size: 1.15cqw;
+      font-weight: 700;
+      color: #e2e8f0;
+      margin-top: 0.2cqw;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tv-players-trio {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1cqw;
+      height: 76%;
+    }
+
+    .tv-p-card {
+      background: linear-gradient(180deg, #1e3a8a 0%, #0f172a 100%);
+      border: 0.14cqw solid rgba(96, 165, 250, 0.55);
+      border-radius: 0.75cqw;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      box-shadow: 0 0.6cqw 1.6cqw rgba(0, 0, 0, 0.65);
+    }
+
+    .tv-p-card.bowler-theme {
+      background: linear-gradient(180deg, #7f1d1d 0%, #0f172a 100%);
+      border-color: rgba(248, 113, 113, 0.55);
+    }
+
+    .tv-p-top {
+      display: flex;
+      align-items: center;
+      height: 76%;
+      padding: 0.5cqw 0.7cqw;
+      gap: 0.6cqw;
+    }
+
+    .tv-avatar {
+      width: 5cqw;
+      height: 100%;
+      background: rgba(15, 23, 42, 0.6);
+      border-radius: 0.5cqw;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .tv-p-info {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      height: 100%;
+    }
+
+    .tv-role-tag {
+      align-self: flex-end;
+      background: #020617;
+      color: #facc15;
+      font-size: 0.85cqw;
+      font-weight: 800;
+      padding: 0.12cqw 0.55cqw;
+      border-radius: 0.3cqw;
+      letter-spacing: 0.04em;
+    }
+
+    .tv-p-name {
+      font-size: 1.45cqw;
+      font-weight: 800;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-transform: uppercase;
+    }
+
+    .tv-p-score {
+      font-size: 2.7cqw;
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1;
+      display: flex;
+      align-items: baseline;
+      gap: 0.4cqw;
+    }
+
+    .tv-p-score small {
+      font-size: 1.4cqw;
+      color: #fde047;
+      font-weight: 700;
+    }
+
+    .tv-p-footer {
+      height: 24%;
+      background: #f8fafc;
+      color: #0f172a;
+      font-size: 1cqw;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 0.75cqw;
+      white-space: nowrap;
+    }
+
+    .host-cam-blank {
+      height: 92%;
+      background: #020408;
+      border: 0.18cqw solid rgba(56, 189, 248, 0.5);
+      border-radius: 0.85cqw;
+      box-shadow: inset 0 0 1.8cqw rgba(0, 0, 0, 0.9), 0 0.5cqw 1.5cqw rgba(0, 0, 0, 0.6);
+      position: relative;
+    }
+
+    .host-cam-blank::before,
+    .host-cam-blank::after {
+      content: "";
+      position: absolute;
+      width: 1.4cqw;
+      height: 1.4cqw;
+      border-color: #facc15;
+      border-style: solid;
+      pointer-events: none;
+    }
+    .host-cam-blank::before {
+      top: 0.5cqw;
+      left: 0.5cqw;
+      border-width: 0.2cqw 0 0 0.2cqw;
+    }
+    .host-cam-blank::after {
+      bottom: 0.5cqw;
+      right: 0.5cqw;
+      border-width: 0 0.2cqw 0.2cqw 0;
+    }
+
+    .tv-bottom-ticker {
+      height: 6.8%;
+      background: #060913;
+      border-top: 0.12cqw solid #facc15;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 1.4cqw;
+      font-size: 1.15cqw;
+      font-weight: 800;
+      white-space: nowrap;
+      transition: opacity 0.25s ease;
+    }
+
+    .portrait-chat-preview {
+      flex: 1;
+      width: 100%;
+      background: #090b10;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+
+    @media (orientation: landscape) {
+      .portrait-chat-preview {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="viewScore" class="score-viewport">
+    <div class="broadcast-16-9">
+
+      <!-- Row 1: Top Broadcast Score Header -->
+      <div class="tv-top-row">
+        <div class="tv-team-left">
+          <div class="team-flag-badge">
+            <span style="width:1.1cqw;height:1.1cqw;border-radius:50%;border:0.15cqw solid #1d4ed8;"></span>
+          </div>
+          <div class="team-score-stack">
+            <div id="tvBatTeam" class="tv-team-name">INDIA</div>
+            <div id="tvMainScore" class="font-display tv-big-score">0/1</div>
+            <div class="tv-overs-line">OVERS: <span id="tvOversText">1.2</span></div>
+          </div>
+        </div>
+
+        <div class="tv-center-status">
+          <div class="tv-live-pill">
+            <span class="pulse-dot"></span> CRICKET FOBIA LIVE
+          </div>
+          <div id="tvBallEvent" class="font-display tv-event-text">NEXT BALL</div>
+          <div id="tvInningsInfo" class="tv-sub-status">TEST MATCH • 1ST INNINGS</div>
+        </div>
+
+        <div class="tv-team-right">
+          <div class="team-score-stack">
+            <div id="tvBowlTeam" class="tv-team-name">NEW ZEALAND</div>
+            <div id="tvTargetScore" class="font-display tv-big-score" style="color:#ffffff;">356/10</div>
+            <div id="tvTrailText" class="tv-trail-badge">IND TRAIL BY <span>356</span> RUNS</div>
+          </div>
+          <div id="tvBowlCode" class="team-flag-badge away">NZ</div>
+        </div>
+      </div>
+
+      <!-- Row 2: Partnership & CRR Strip -->
+      <div class="tv-pship-strip">
+        <div style="color:#facc15;">
+          P'SHIP: <span id="tvPship" style="color:#ffffff;">0(2)</span>
+          <span style="color:#64748b;margin:0 0.6cqw;">|</span>
+          CRR: <span id="tvCrr" style="color:#ffffff;">0.00</span>
+        </div>
+        <div id="tvMatchTag" style="color:#fde047;">TEST MATCH • CRICKET FOBIA LIVE</div>
+      </div>
+
+      <!-- Row 3: Over-by-Over Ball Timeline -->
+      <div class="tv-overs-timeline">
+        <div class="ov-group">
+          <div class="ov-tag">OV<b id="prevOvNum">1</b></div>
+          <div id="prevOvBalls" style="display:flex;gap:0.45cqw;"></div>
+          <div id="prevOvSum" class="ov-runs-sum">= 0</div>
+        </div>
+
+        <div style="width:0.12cqw;height:65%;background:rgba(255,255,255,0.15);"></div>
+
+        <div class="ov-group">
+          <div class="ov-tag">OV<b id="currOvNum">2</b></div>
+          <div id="currOvBalls" style="display:flex;gap:0.45cqw;"></div>
+          <div id="currOvSum" class="ov-runs-sum">= 0</div>
+        </div>
+      </div>
+
+      <!-- Row 4: Stadium Strip + Break Banner + 3 Player Cards + Blank Host Cam Box -->
+      <div class="tv-main-stage">
+        <div class="tv-stadium-watermark">CRICKET FOBIA LIVE</div>
+
+        <div id="tvBreakOverlay" class="tv-break-overlay" role="status" aria-live="polite">
+          <div class="tv-break-badge">
+            <span class="pulse-dot"></span> MATCH UPDATE
+          </div>
+          <div class="tv-break-content">
+            <div id="tvBreakTitle" class="font-display tv-break-title">LUNCH BREAK</div>
+            <div id="tvBreakSub" class="tv-break-sub">Play will resume shortly</div>
+          </div>
+        </div>
+
+        <div class="tv-players-trio">
+          <div class="tv-p-card">
+            <div class="tv-p-top">
+              <div class="tv-avatar">
+                <svg viewBox="0 0 64 64" style="width:88%;height:88%;fill:#93c5fd;">
+                  <circle cx="32" cy="20" r="12" />
+                  <path d="M12 58c0-11 9-18 20-18s20 7 20 18" />
+                </svg>
+              </div>
+              <div class="tv-p-info">
+                <span class="tv-role-tag">STRIKER*</span>
+                <div id="tvBat1Name" class="tv-p-name">KL RAHUL</div>
+                <div class="font-display tv-p-score">
+                  <span id="tvBat1Runs">0</span>
+                  <small id="tvBat1Balls">(2)</small>
+                </div>
+              </div>
+            </div>
+            <div id="tvBat1Footer" class="tv-p-footer">
+              <span>4s:0 &nbsp; 6s:0</span>
+              <span>SR: 0.00</span>
+            </div>
+          </div>
+
+          <div class="tv-p-card">
+            <div class="tv-p-top">
+              <div class="tv-avatar">
+                <svg viewBox="0 0 64 64" style="width:88%;height:88%;fill:#cbd5e1;">
+                  <circle cx="32" cy="20" r="12" />
+                  <path d="M12 58c0-11 9-18 20-18s20 7 20 18" />
+                </svg>
+              </div>
+              <div class="tv-p-info">
+                <span class="tv-role-tag" style="color:#cbd5e1;">NON-STRIKER</span>
+                <div id="tvBat2Name" class="tv-p-name">D PADIKKAL</div>
+                <div class="font-display tv-p-score">
+                  <span id="tvBat2Runs">0</span>
+                  <small id="tvBat2Balls">(0)</small>
+                </div>
+              </div>
+            </div>
+            <div id="tvBat2Footer" class="tv-p-footer">
+              <span>4s:0 &nbsp; 6s:0</span>
+              <span>SR: 0.00</span>
+            </div>
+          </div>
+
+          <div class="tv-p-card bowler-theme">
+            <div class="tv-p-top">
+              <div class="tv-avatar">
+                <svg viewBox="0 0 64 64" style="width:88%;height:88%;fill:#fca5a5;">
+                  <circle cx="32" cy="20" r="12" />
+                  <path d="M12 58c0-11 9-18 20-18s20 7 20 18" />
+                </svg>
+              </div>
+              <div class="tv-p-info">
+                <span class="tv-role-tag" style="color:#f87171;">BOWLER</span>
+                <div id="tvBowlName" class="tv-p-name">K JAMIESON</div>
+                <div class="font-display tv-p-score" style="font-size:2.2cqw;">
+                  <span id="tvBowlFigs">0-0</span>
+                  <small id="tvBowlOv">(0.2)</small>
+                </div>
+              </div>
+            </div>
+            <div id="tvBowlFooter" class="tv-p-footer">
+              <span>ECON: 0.00</span>
+              <span style="color:#b91c1c;">LIVE</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="host-cam-blank" aria-label="YouTube Host Camera Window"></div>
+      </div>
+
+      <!-- Row 5: Bottom Slim Smart Ticker -->
+      <div id="tvBottomTicker" class="tv-bottom-ticker">
+        <div id="tvTickerLeft" style="color:#facc15;">
+          LAST WKT: <span style="color:#ffffff;">YASHASVI JAISWAL 0(6)</span>
+        </div>
+        <div id="tvTickerRight" style="color:#38bdf8;">
+          <span>K JAMIESON 0-0 (0.2)</span>
+          <span style="color:#64748b;margin:0 0.6cqw;">|</span>
+          <span style="color:#4ade80;">● SYNC: LIVE</span>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="portrait-chat-preview">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+        <div>
+          <div class="text-xs font-extrabold text-white">YouTube Portrait Fit Ready</div>
+          <div class="text-[11px] text-slate-400">Upar 16:9 frame fit hai — neeche aap Live Chat padh sakte hain</div>
+        </div>
+        <a href="index.html" class="px-3 py-1.5 rounded-lg bg-emerald-600 active:bg-emerald-500 text-white text-xs font-bold shadow" style="text-decoration:none;">
+          Score Edit Karein →
+        </a>
+      </div>
+
+      <div class="space-y-1.5 my-auto text-xs">
+        <div class="flex items-center gap-2 text-slate-300">
+          <span class="w-5 h-5 rounded-full bg-pink-600 text-[10px] font-bold flex items-center justify-center">S</span>
+          <span class="text-slate-400 font-semibold">@cricketfan</span>
+          <span>India win! Bhai mast layout hai 🔥</span>
+        </div>
+        <div class="flex items-center gap-2 text-slate-300">
+          <span class="w-5 h-5 rounded-full bg-cyan-600 text-[10px] font-bold flex items-center justify-center">R</span>
+          <span class="text-slate-400 font-semibold">@liveviewer</span>
+          <span>Right corner me aapka facecam mast dikhega</span>
+        </div>
+      </div>
+
+      <div class="text-[11px] text-slate-500 text-center pt-1 border-t border-slate-800/80">
+        Phone rotate (Landscape) karne par scoreboard poori 16:9 screen me fit ho jayega
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    const STORAGE_KEY = "cricketFobiaLiveV1State";
+    const CHANNEL_NAME = "cricket_fobia_live_v1_channel";
+    const DEFAULT_FB_CONFIG = {
+      databaseURL: "https://cricke-fobia-default-rtdb.asia-southeast1.firebasedatabase.app",
+      apiKey: "AIzaSyB7WIvvX6MAWMvkaIJV7hEbe7vTvtNOmIw",
+      projectId: "cricke-fobia"
+    };
+
+    const DEFAULT_BAT_XI = [
+      "YASHASVI JAISWAL",
+      "KL RAHUL",
+      "D PADIKKAL",
+      "VIRAT KOHLI",
+      "RISHABH PANT",
+      "HARDIK PANDYA",
+      "RAVINDRA JADEJA",
+      "AXAR PATEL",
+      "KULDEEP YADAV",
+      "JASPRIT BUMRAH",
+      "MOHAMMED SIRAJ"
+    ];
+
+    const DEFAULT_BOWL_XI = [
+      "K JAMIESON",
+      "T BOULT",
+      "M SANTNER",
+      "W O'ROURKE",
+      "M HENRY",
+      "G PHILLIPS",
+      "R RAVINDRA",
+      "D MITCHELL",
+      "T LATHAM",
+      "D CONWAY",
+      "K WILLIAMSON"
+    ];
+
+    let matchState = {
+      matchFormat: "TEST",
+      inningsNum: 1,
+      batTeam: "INDIA",
+      bowlTeam: "NEW ZEALAND",
+      targetDisplay: "356/10",
+      runs: 0,
+      wickets: 1,
+      legalBalls: 8,
+      maxOvers: 20,
+      eventBanner: "NEXT BALL",
+      freeHit: false,
+      crowdSfxEnabled: true,
+      sfxTrigger: null,
+      breakAlert: {
+        active: false,
+        title: "",
+        sub: ""
+      },
+      pshipRuns: 0,
+      pshipBalls: 2,
+      lastWkt: "YASHASVI JAISWAL 0(6)",
+      prevOver: ["0", "0", "0", "0", "W", "0"],
+      currOver: ["0", "0"],
+      batSquad: [...DEFAULT_BAT_XI],
+      bowlSquad: [...DEFAULT_BOWL_XI],
+      dismissedBatters: {
+        "YASHASVI JAISWAL": { runs: 0, balls: 6 }
+      },
+      bat1: { name: "KL RAHUL", runs: 0, balls: 2, fours: 0, sixes: 0 },
+      bat2: { name: "D PADIKKAL", runs: 0, balls: 0, fours: 0, sixes: 0 },
+      bowler: { name: "K JAMIESON", runs: 0, wickets: 0, balls: 2 },
+      lastOverBowler: "",
+      bowlersStats: {
+        "K JAMIESON": { name: "K JAMIESON", runs: 0, wickets: 0, balls: 2 }
+      },
+      updatedAt: 0
+    };
+
+    let tickerShowAltSlide = false;
+    let lastBannerText = "";
+    let lastSfxId = null;
+    let audioCtx = null;
+
+    function getAudioContext() {
+      try {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
+        return audioCtx;
+      } catch (err) {
+        return null;
+      }
+    }
+
+    function playCrowdRoar(intensityType) {
+      if (!matchState.crowdSfxEnabled) return;
+      try {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+
+        const duration = intensityType === "six" ? 2.6 : intensityType === "wicket" ? 2.2 : 1.7;
+        const peakGain = intensityType === "six" ? 0.55 : intensityType === "wicket" ? 0.48 : 0.36;
+        const sampleRate = ctx.sampleRate;
+        const length = Math.floor(sampleRate * duration);
+
+        const noiseBuffer = ctx.createBuffer(1, length, sampleRate);
+        const data = noiseBuffer.getChannelData(0);
+        let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+
+        for (let i = 0; i < length; i++) {
+          const white = Math.random() * 2 - 1;
+          b0 = 0.99886 * b0 + white * 0.0555179;
+          b1 = 0.99332 * b1 + white * 0.0750759;
+          b2 = 0.96900 * b2 + white * 0.1538520;
+          b3 = 0.86650 * b3 + white * 0.3104856;
+          b4 = 0.55000 * b4 + white * 0.5329522;
+          b5 = -0.7616 * b5 - white * 0.0168980;
+          data[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.04;
+          b6 = white * 0.115926;
+        }
+
+        const noiseSource = ctx.createBufferSource();
+        noiseSource.buffer = noiseBuffer;
+
+        const filter = ctx.createBiquadFilter();
+        filter.type = "bandpass";
+        filter.frequency.setValueAtTime(520, ctx.currentTime);
+        filter.frequency.exponentialRampToValueAtTime(920, ctx.currentTime + duration * 0.32);
+        filter.frequency.exponentialRampToValueAtTime(420, ctx.currentTime + duration);
+        filter.Q.setValueAtTime(0.75, ctx.currentTime);
+
+        const gainNode = ctx.createGain();
+        gainNode.gain.setValueAtTime(0.001, ctx.currentTime);
+        gainNode.gain.linearRampToValueAtTime(peakGain, ctx.currentTime + 0.18);
+        gainNode.gain.setValueAtTime(peakGain * 0.9, ctx.currentTime + duration * 0.45);
+        gainNode.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+
+        noiseSource.connect(filter);
+        filter.connect(gainNode);
+        gainNode.connect(ctx.destination);
+
+        noiseSource.start(ctx.currentTime);
+        noiseSource.stop(ctx.currentTime + duration);
+      } catch (err) {}
+    }
+
+    function pulseEventBanner() {
+      const el = document.getElementById("tvBallEvent");
+      if (!el) return;
+      el.classList.remove("pop");
+      void el.offsetWidth;
+      el.classList.add("pop");
+      setTimeout(() => el.classList.remove("pop"), 220);
+    }
+
+    function formatOvers(balls) {
+      return `${Math.floor(balls / 6)}.${balls % 6}`;
+    }
+
+    function calcSR(runs, balls) {
+      return balls === 0 ? "0.00" : ((runs / balls) * 100).toFixed(2);
+    }
+
+    function calcEcon(runs, balls) {
+      return balls === 0 ? "0.00" : (runs / (balls / 6)).toFixed(2);
+    }
+
+    function sumOverRuns(arr) {
+      return (arr || []).reduce((sum, b) => {
+        if (b === "W" || b === "0") return sum;
+        const num = parseInt(b, 10);
+        return sum + (isNaN(num) ? 1 : num);
+      }, 0);
+    }
+
+    function renderBallsRow(containerId, ballsArr) {
+      const el = document.getElementById(containerId);
+      if (!el) return;
+      el.innerHTML = "";
+      const list = ballsArr || [];
+      const count = Math.max(6, list.length);
+      for (let i = 0; i < count; i++) {
+        const val = list[i];
+        const dot = document.createElement("span");
+        dot.className = "ball-dot";
+        if (val === undefined) {
+          dot.classList.add("empty");
+          dot.textContent = "•";
+        } else {
+          dot.textContent = val;
+          if (val === "W") dot.classList.add("wkt");
+          else if (val === "4") dot.classList.add("four");
+          else if (val === "6") dot.classList.add("six");
+        }
+        el.appendChild(dot);
+      }
+    }
+
+    function getChaseDetails() {
+      const s = matchState;
+      const targetNum = parseInt(String(s.targetDisplay).split("/")[0], 10);
+      const validTarget = !isNaN(targetNum) ? targetNum : 0;
+      const runsNeeded = Math.max(0, validTarget - s.runs);
+      const totalBalls = s.maxOvers * 6;
+      const ballsLeft = Math.max(0, totalBalls - s.legalBalls);
+      const rrr = ballsLeft > 0 ? (runsNeeded / (ballsLeft / 6)).toFixed(2) : "0.00";
+      return { validTarget, runsNeeded, ballsLeft, rrr };
+    }
+
+    function updateSmartBottomTicker() {
+      const s = matchState;
+      const leftEl = document.getElementById("tvTickerLeft");
+      const rightEl = document.getElementById("tvTickerRight");
+      const bowlOvStr = formatOvers(s.bowler.balls);
+
+      if (s.matchFormat === "TEST") {
+        leftEl.innerHTML = `<span style="color:#facc15;">LAST WKT:</span> <span style="color:#ffffff;">${s.lastWkt}</span>`;
+        rightEl.innerHTML = `
+          <span style="color:#38bdf8;">${s.bowler.name} ${s.bowler.wickets}-${s.bowler.runs} (${bowlOvStr})</span>
+          <span style="color:#64748b;margin:0 0.6cqw;">|</span>
+          <span style="color:#4ade80;">● TEST LIVE</span>
+        `;
+      } else {
+        if (s.inningsNum === 1) {
+          if (tickerShowAltSlide && s.lastWkt && s.lastWkt !== "NONE") {
+            leftEl.innerHTML = `<span style="color:#f87171;">LAST WKT:</span> <span style="color:#ffffff;">${s.lastWkt}</span>`;
+            rightEl.innerHTML = `
+              <span style="color:#facc15;">1ST INNINGS</span>
+              <span style="color:#64748b;margin:0 0.6cqw;">|</span>
+              <span style="color:#38bdf8;">${s.bowler.name} ${s.bowler.wickets}-${s.bowler.runs} (${bowlOvStr})</span>
+            `;
+          } else {
+            leftEl.innerHTML = `<span style="color:#facc15;">1ST INNINGS</span> <span style="color:#94a3b8;margin:0 0.5cqw;">•</span> <span style="color:#ffffff;">${s.batTeam} BATTING (${s.maxOvers} OV MATCH)</span>`;
+            rightEl.innerHTML = `
+              <span style="color:#38bdf8;">${s.bowler.name} ${s.bowler.wickets}-${s.bowler.runs} (${bowlOvStr})</span>
+              <span style="color:#64748b;margin:0 0.6cqw;">|</span>
+              <span style="color:#4ade80;">● LIVE</span>
+            `;
+          }
+        } else {
+          const { runsNeeded, ballsLeft, rrr } = getChaseDetails();
+          if (tickerShowAltSlide && s.lastWkt && s.lastWkt !== "NONE") {
+            leftEl.innerHTML = `<span style="color:#f87171;">LAST WKT:</span> <span style="color:#ffffff;">${s.lastWkt}</span>`;
+            rightEl.innerHTML = `
+              <span style="color:#facc15;">REQ RR: ${rrr}</span>
+              <span style="color:#64748b;margin:0 0.6cqw;">|</span>
+              <span style="color:#38bdf8;">${s.bowler.name} ${s.bowler.wickets}-${s.bowler.runs} (${bowlOvStr})</span>
+            `;
+          } else {
+            leftEl.innerHTML = `<span style="color:#facc15;">${s.batTeam} NEED <span style="background:#facc15;color:#000;padding:0 0.45cqw;border-radius:0.25cqw;">${runsNeeded}</span> RUNS IN <span style="background:#38bdf8;color:#000;padding:0 0.45cqw;border-radius:0.25cqw;">${ballsLeft}</span> BALLS</span>`;
+            rightEl.innerHTML = `
+              <span style="color:#fde047;">RRR: ${rrr}</span>
+              <span style="color:#64748b;margin:0 0.6cqw;">|</span>
+              <span style="color:#4ade80;">● CHASE LIVE</span>
+            `;
+          }
+        }
+      }
+    }
+
+    setInterval(() => {
+      if (matchState.matchFormat === "ODI_T20") {
+        tickerShowAltSlide = !tickerShowAltSlide;
+        updateSmartBottomTicker();
+      }
+    }, 4000);
+
+    function syncUI() {
+      try {
+        const s = matchState;
+        const oversStr = formatOvers(s.legalBalls);
+        const crr = s.legalBalls === 0 ? "0.00" : (s.runs / (s.legalBalls / 6)).toFixed(2);
+        const innLabel = s.inningsNum === 1 ? "1ST INNINGS" : "2ND INNINGS";
+
+        document.getElementById("tvBatTeam").textContent = s.batTeam;
+        document.getElementById("tvMainScore").textContent = `${s.runs}/${s.wickets}`;
+        document.getElementById("tvOversText").textContent = s.matchFormat === "TEST" ? oversStr : `${oversStr} / ${s.maxOvers}`;
+
+        const bannerLabel = s.breakAlert && s.breakAlert.active
+          ? s.breakAlert.title
+          : s.freeHit
+          ? "FREE HIT!"
+          : s.eventBanner;
+
+        document.getElementById("tvBallEvent").textContent = bannerLabel;
+        if (bannerLabel !== lastBannerText) {
+          lastBannerText = bannerLabel;
+          pulseEventBanner();
+        }
+
+        if (s.sfxTrigger && s.sfxTrigger.id && s.sfxTrigger.id !== lastSfxId) {
+          lastSfxId = s.sfxTrigger.id;
+          playCrowdRoar(s.sfxTrigger.type || "four");
+        }
+
+        document.getElementById("tvInningsInfo").textContent =
+          s.matchFormat === "TEST"
+            ? `TEST MATCH • ${innLabel}`
+            : `ODI / T20 • ${innLabel}`;
+        document.getElementById("tvBowlTeam").textContent = s.bowlTeam;
+        document.getElementById("tvTargetScore").textContent =
+          s.matchFormat === "ODI_T20" && s.inningsNum === 1 ? "1ST INN" : s.targetDisplay;
+        document.getElementById("tvBowlCode").textContent = s.bowlTeam.slice(0, 2).toUpperCase();
+
+        if (s.matchFormat === "TEST") {
+          const targetNum = parseInt(String(s.targetDisplay).split("/")[0], 10);
+          if (!isNaN(targetNum) && targetNum > s.runs) {
+            document.getElementById("tvTrailText").innerHTML = `${s.batTeam.slice(0, 3)} TRAIL BY <span>${targetNum - s.runs}</span> RUNS`;
+          } else {
+            document.getElementById("tvTrailText").innerHTML = `CRR: <span>${crr}</span>`;
+          }
+          document.getElementById("tvMatchTag").textContent = `TEST MATCH • ${innLabel}`;
+        } else {
+          if (s.inningsNum === 1) {
+            document.getElementById("tvTrailText").innerHTML = `OVERS: <span>${s.maxOvers}</span> MAX`;
+            document.getElementById("tvMatchTag").textContent = `1ST INNINGS • CRICKET FOBIA LIVE`;
+          } else {
+            const { runsNeeded, ballsLeft, rrr } = getChaseDetails();
+            document.getElementById("tvTrailText").innerHTML = `NEED <span>${runsNeeded}</span> IN <span>${ballsLeft}</span>B`;
+            document.getElementById("tvMatchTag").textContent = `${s.batTeam} NEED ${runsNeeded} RUNS IN ${ballsLeft} BALLS (RRR ${rrr})`;
+          }
+        }
+
+        document.getElementById("tvPship").textContent = `${s.pshipRuns}(${s.pshipBalls})`;
+        document.getElementById("tvCrr").textContent = crr;
+
+        const currOvIndex = Math.floor(s.legalBalls / 6) + 1;
+        document.getElementById("prevOvNum").textContent = Math.max(1, currOvIndex - 1);
+        document.getElementById("currOvNum").textContent = currOvIndex;
+        renderBallsRow("prevOvBalls", s.prevOver);
+        renderBallsRow("currOvBalls", s.currOver);
+        document.getElementById("prevOvSum").textContent = `= ${sumOverRuns(s.prevOver)}`;
+        document.getElementById("currOvSum").textContent = `= ${sumOverRuns(s.currOver)}`;
+
+        const breakOverlayEl = document.getElementById("tvBreakOverlay");
+        if (s.breakAlert && s.breakAlert.active && s.breakAlert.title) {
+          breakOverlayEl.classList.add("visible");
+          document.getElementById("tvBreakTitle").textContent = s.breakAlert.title;
+          const subEl = document.getElementById("tvBreakSub");
+          if (s.breakAlert.sub) {
+            subEl.style.display = "block";
+            subEl.textContent = s.breakAlert.sub;
+          } else {
+            subEl.style.display = "none";
+          }
+        } else {
+          breakOverlayEl.classList.remove("visible");
+        }
+
+        document.getElementById("tvBat1Name").textContent = s.bat1.name;
+        document.getElementById("tvBat1Runs").textContent = s.bat1.runs;
+        document.getElementById("tvBat1Balls").textContent = `(${s.bat1.balls})`;
+        document.getElementById("tvBat1Footer").innerHTML = `<span>4s:${s.bat1.fours} &nbsp; 6s:${s.bat1.sixes}</span><span>SR: ${calcSR(s.bat1.runs, s.bat1.balls)}</span>`;
+
+        document.getElementById("tvBat2Name").textContent = s.bat2.name;
+        document.getElementById("tvBat2Runs").textContent = s.bat2.runs;
+        document.getElementById("tvBat2Balls").textContent = `(${s.bat2.balls})`;
+        document.getElementById("tvBat2Footer").innerHTML = `<span>4s:${s.bat2.fours} &nbsp; 6s:${s.bat2.sixes}</span><span>SR: ${calcSR(s.bat2.runs, s.bat2.balls)}</span>`;
+
+        const bowlOvStr = formatOvers(s.bowler.balls);
+        document.getElementById("tvBowlName").textContent = s.bowler.name;
+        document.getElementById("tvBowlFigs").textContent = `${s.bowler.wickets}-${s.bowler.runs}`;
+        document.getElementById("tvBowlOv").textContent = `(${bowlOvStr})`;
+        document.getElementById("tvBowlFooter").innerHTML = `<span>ECON: ${calcEcon(s.bowler.runs, s.bowler.balls)}</span><span style="color:#b91c1c;">LIVE</span>`;
+
+        updateSmartBottomTicker();
+      } catch (err) {
+        console.error("SyncUI error:", err);
+      }
+    }
+
+    function applyIncomingState(nextState) {
+      if (!nextState || typeof nextState !== "object") return;
+      if ((nextState.updatedAt || 0) >= (matchState.updatedAt || 0)) {
+        matchState = { ...matchState, ...nextState };
+        syncUI();
+      }
+    }
+
+    const savedLocal = localStorage.getItem(STORAGE_KEY);
+    if (savedLocal) {
+      try {
+        applyIncomingState(JSON.parse(savedLocal));
+      } catch (e) {}
+    }
+
+    window.addEventListener("storage", (e) => {
+      if (e.key === STORAGE_KEY && e.newValue) {
+        try {
+          applyIncomingState(JSON.parse(e.newValue));
+        } catch (err) {}
+      }
+    });
+
+    if (typeof BroadcastChannel !== "undefined") {
+      const bc = new BroadcastChannel(CHANNEL_NAME);
+      bc.onmessage = (event) => {
+        if (event.data && event.data.type === "STATE_UPDATE" && event.data.state) {
+          applyIncomingState(event.data.state);
+        }
+      };
+    }
+
+    try {
+      const app = initializeApp(DEFAULT_FB_CONFIG);
+      const db = getDatabase(app);
+      onValue(ref(db, "cricketFobia/liveV1Match"), (snapshot) => {
+        const val = snapshot.val();
+        if (val) applyIncomingState(val);
+      });
+    } catch (e) {}
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", syncUI);
+    } else {
+      syncUI();
+    }
+  </script>
+</body>
+</html>
